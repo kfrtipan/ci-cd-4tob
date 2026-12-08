@@ -32,14 +32,3 @@ jobs:
 
     - name: Subir la imagen, publicar la imagen creada 1
       run: docker push ghcr.io/kfrtipan/ci-cd-4tob:1.0.0
-
-    - name: Probar conexion ssh
-      uses: appleboy/ssh-action@v1
-      with:
-        host: ${{ secrets.VPS_HOST }}
-        username: ${{ secrets.VPS_USER }}
-        password: ${{ secrets.PASSWOR_USER }}
-        port: ${{ secrets.VPS_PORT }}
-        script: |
-          echo "Conexión exitosa desde GitHub Actions"
-          ls
