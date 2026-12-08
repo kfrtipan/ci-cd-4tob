@@ -16,24 +16,24 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up Python 3.10
-      uses: actions/setup-python@v3
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
       with:
-        python-version: "3.14"
+        python-version: "3.11"
 
     - name: Install dependencies
       run: pip install -r requirements.txt
 
     - name: Construir imagen de docker
-      run: docker build -t ghcr.io/byronmoreno/ci-cd-cuarto-a:1.0.0 .
+      run: docker build -t ghcr.io/kfrtipan/ci-cd-4tob:1.0.0 .
 
     - name: Login en GHCR
       run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
     - name: Subir la imagen, publicar la imagen creada 1
-      run: docker push ghcr.io/byronmoreno/ci-cd-cuarto-a:1.0.0
+      run: docker push ghcr.io/kfrtipan/ci-cd-4tob:1.0.0
 
-    - name: Probrar conexion ssh
+    - name: Probar conexion ssh
       uses: appleboy/ssh-action@v1
       with:
         host: ${{ secrets.VPS_HOST }}
@@ -41,5 +41,5 @@ jobs:
         password: ${{ secrets.PASSWOR_USER }}
         port: ${{ secrets.VPS_PORT }}
         script: |
-          echo "✅ Conexión exitosa desde GitHub Actions"
+          echo "Conexión exitosa desde GitHub Actions"
           ls
