@@ -1,0 +1,8 @@
+
+services:
+  aplicacion:
+    build: .
+    container_name: mi-aplicacion
+    ports:
+      - "80:5000"
+    restart: always
