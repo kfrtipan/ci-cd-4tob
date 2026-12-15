@@ -3,7 +3,7 @@ name: Python application landing page
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
-      - name: Construir imagen de Docker
+      - name: Construir imagen Docker
         run: docker build -t ghcr.io/kfrtipan/ci-cd-4tob:1.0.0 .
 
       - name: Iniciar sesión en GHCR
@@ -33,3 +33,36 @@ jobs:
 
       - name: Publicar imagen en GHCR
         run: docker push ghcr.io/kfrtipan/ci-cd-4tob:1.0.0
+
+      - name: Preparar carpeta en VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.PASSWORD_USER }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          script: |
+            mkdir -p ~/desplegar
+
+      - name: Copiar stack.yml al VPS
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.PASSWORD_USER }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          source: "stack.yml"
+          target: "/home/${{ secrets.VPS_USER }}/desplegar/"
+
+      - name: Desplegar servicios
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.PASSWORD_USER }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          script: |
+            cd ~/desplegar
+            docker pull ghcr.io/kfrtipan/ci-cd-4tob:1.0.0
+            docker compose -f stack.yml up -d
+            echo "Despliegue completado"
