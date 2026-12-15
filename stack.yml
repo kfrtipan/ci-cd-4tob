@@ -1,8 +1,24 @@
 
 services:
-  aplicacion:
-    build: .
-    container_name: mi-aplicacion
-    ports:
-      - "80:5000"
+  tipan:
+    image: ghcr.io/kfrtipan/ci-cd-4tob:1.0.0
+    networks:
+      - traefik-public
     restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.tipan.entrypoints=http"
+      - "traefik.http.routers.tipan.rule=Host(`tipan.byronrm.com`)"
+      - "traefik.http.middlewares.tipan-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.tipan.middlewares=tipan-https-redirect"
+      - "traefik.http.routers.tipan-secure.entrypoints=https"
+      - "traefik.http.routers.tipan-secure.rule=Host(`tipan.byronrm.com`)"
+      - "traefik.http.routers.tipan-secure.tls=true"
+      - "traefik.http.routers.tipan-secure.tls.certresolver=http"
+      - "traefik.http.routers.tipan-secure.service=tipan"
+      - "traefik.http.services.tipan.loadbalancer.server.port=5000"
+      - "traefik.docker.network=traefik-public"
+
+networks:
+  traefik-public:
+    external: true
